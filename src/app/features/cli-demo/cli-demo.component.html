@@ -1,0 +1,87 @@
+<div class="feature-page">
+  <div class="page-header">
+    <h1>⌨️ Angular CLI Reference</h1>
+    <p class="subtitle">Essential commands for Angular development</p>
+  </div>
+
+  <div class="concept-box">
+    <strong>Angular CLI</strong> is a command-line tool that automates common development tasks:
+    project creation, code generation, building, testing, and deployment.
+    Install globally: <code>npm install -g &#64;angular/cli</code>
+  </div>
+
+  <!-- ===== CATEGORY FILTER ===== -->
+  <div class="category-tabs">
+    @for (cat of categories; track cat) {
+      <button
+        class="tab-btn"
+        [class.active]="activeCategory() === cat"
+        (click)="setCategory(cat)"
+      >
+        {{ cat | titlecase }}
+      </button>
+    }
+  </div>
+
+  <!-- ===== COMMANDS LIST ===== -->
+  <div class="commands-grid">
+    @for (cmd of filteredCommands; track cmd.command) {
+      <app-card [title]="cmd.command" [badge]="cmd.category">
+        <p class="cmd-description">{{ cmd.description }}</p>
+        @if (cmd.example) {
+          <div class="cmd-example">
+            <span class="example-label">Example:</span>
+            <code>{{ cmd.example }}</code>
+            <button class="copy-btn" (click)="copyToClipboard(cmd.example!)" title="Copy">
+              📋
+            </button>
+          </div>
+        }
+      </app-card>
+    }
+  </div>
+
+  <!-- ===== WORKFLOW SECTION ===== -->
+  <app-card title="Typical Development Workflow" badge="Guide">
+    <ol class="workflow-list">
+      <li>
+        <strong>Create project:</strong>
+        <code>ng new my-app --routing --style=scss --standalone</code>
+      </li>
+      <li>
+        <strong>Navigate into folder:</strong>
+        <code>cd my-app</code>
+      </li>
+      <li>
+        <strong>Start dev server:</strong>
+        <code>ng serve -o</code>
+        <span class="text-muted"> (opens browser automatically)</span>
+      </li>
+      <li>
+        <strong>Generate components:</strong>
+        <code>ng g c features/home --standalone</code>
+      </li>
+      <li>
+        <strong>Build for production:</strong>
+        <code>ng build --configuration production</code>
+      </li>
+    </ol>
+  </app-card>
+
+  <!-- ===== SHORTHAND ALIASES ===== -->
+  <app-card title="Shorthand Aliases" badge="Tip">
+    <table>
+      <thead>
+        <tr><th>Full Command</th><th>Alias</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>ng generate component</code></td><td><code>ng g c</code></td></tr>
+        <tr><td><code>ng generate service</code></td><td><code>ng g s</code></td></tr>
+        <tr><td><code>ng generate pipe</code></td><td><code>ng g p</code></td></tr>
+        <tr><td><code>ng generate directive</code></td><td><code>ng g d</code></td></tr>
+        <tr><td><code>ng generate guard</code></td><td><code>ng g g</code></td></tr>
+        <tr><td><code>ng generate interface</code></td><td><code>ng g i</code></td></tr>
+      </tbody>
+    </table>
+  </app-card>
+</div>

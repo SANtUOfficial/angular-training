@@ -1,0 +1,130 @@
+<div class="feature-page">
+  <div class="page-header">
+    <h1>🔋 Standalone Components</h1>
+    <p class="subtitle">No NgModules · Direct imports · Angular 17+ default</p>
+  </div>
+
+  <div class="concept-box">
+    <strong>Standalone Components</strong> are the modern way to build Angular apps (default since Angular 17).
+    They don't need <code>NgModules</code>. Each component imports exactly what it needs.
+    This entire app is built with standalone components!
+  </div>
+
+  <!-- ===== LIVE STANDALONE COMPONENTS ===== -->
+  <app-card title="Standalone Components in Action" badge="Live Demo">
+    <p>All these components/pipes/directives are imported directly in this component's <code>imports: [...]</code> array:</p>
+
+    <!-- StandaloneBadgeComponent — imported from this same file -->
+    <app-standalone-badge />
+
+    <div style="margin-top:0.75rem; display:flex; flex-direction:column; gap:0.5rem">
+      <!-- DatePipe — imported from @angular/common -->
+      <p>📅 <code>DatePipe</code>: {{ today | date:'fullDate' }}</p>
+
+      <!-- UpperCasePipe — imported from @angular/common -->
+      <p>🔠 <code>UpperCasePipe</code>: {{ 'angular standalone' | uppercase }}</p>
+
+      <!-- TruncatePipe — our custom standalone pipe -->
+      <p>✂️ <code>TruncatePipe</code>: {{ description | truncate:80 }}</p>
+
+      <!-- HighlightDirective — our custom standalone directive -->
+      <p appHighlight [appHighlight]="'#c7d2fe'" style="padding:6px; border-radius:4px; cursor:default">
+        📌 <code>HighlightDirective</code>: hover over this text to see highlight
+      </p>
+    </div>
+  </app-card>
+
+  <!-- ===== KEY FEATURES ===== -->
+  <app-card title="Key Features of Standalone Components" badge="Features">
+    <div class="features-grid">
+      @for (feature of features; track feature.title) {
+        <div class="feature-card">
+          <span class="feature-icon">{{ feature.icon }}</span>
+          <div>
+            <strong>{{ feature.title }}</strong>
+            <p>{{ feature.detail }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </app-card>
+
+  <!-- ===== COMPARISON TABLE ===== -->
+  <app-card title="NgModule Way vs Standalone Way" badge="Comparison">
+    <table>
+      <thead>
+        <tr>
+          <th>Aspect</th>
+          <th>❌ NgModule Way (old)</th>
+          <th>✅ Standalone Way (new)</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of comparisonRows; track row.aspect) {
+          <tr>
+            <td><strong>{{ row.aspect }}</strong></td>
+            <td><code style="font-size:0.78rem">{{ row.moduleWay }}</code></td>
+            <td><code style="font-size:0.78rem; color:#166534">{{ row.standaloneWay }}</code></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-card>
+
+  <!-- ===== CODE EXAMPLES ===== -->
+  <app-card title="Code Examples" badge="Code">
+    <div class="code-sections">
+
+      <div>
+        <h3>Standalone Component</h3>
+        <pre><code>&#64;Component(&#123;
+  selector: 'app-hero',
+  standalone: true, // ← no NgModule
+  imports: [
+    NgClass,       // from &#64;angular/common
+    RouterLink,    // from &#64;angular/router
+    MyPipe,        // custom standalone pipe
+    MyDirective,   // custom standalone directive
+    SharedCard,    // another standalone component
+  ],
+  templateUrl: './hero.component.html',
+&#125;)
+export class HeroComponent &#123; &#125;</code></pre>
+      </div>
+
+      <div>
+        <h3>main.ts — Bootstrap (no AppModule!)</h3>
+        <pre><code>import &#123; bootstrapApplication &#125; from '&#64;angular/platform-browser';
+import &#123; AppComponent &#125; from './app/app.component';
+import &#123; appConfig &#125; from './app/app.config';
+
+bootstrapApplication(AppComponent, appConfig)
+  .catch(console.error);</code></pre>
+      </div>
+
+      <div>
+        <h3>app.config.ts — Providers</h3>
+        <pre><code>export const appConfig: ApplicationConfig = &#123;
+  providers: [
+    provideRouter(routes),       // replaces RouterModule.forRoot()
+    provideHttpClient(),          // replaces HttpClientModule
+    provideAnimations(),          // replaces BrowserAnimationsModule
+  ],
+&#125;;</code></pre>
+      </div>
+
+      <div>
+        <h3>Lazy Loading a Standalone Component</h3>
+        <pre><code>// In app.routes.ts:
+&#123;
+  path: 'hero',
+  loadComponent: () =>
+    import('./features/hero/hero.component')
+      .then(m => m.HeroComponent),
+&#125;</code></pre>
+      </div>
+
+    </div>
+  </app-card>
+
+</div>

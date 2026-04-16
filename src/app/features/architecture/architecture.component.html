@@ -1,0 +1,145 @@
+<div class="feature-page">
+  <div class="page-header">
+    <h1>🏗️ Angular Architecture & Dependency Injection</h1>
+    <p class="subtitle">Component · Service · DI · Signals · OnPush</p>
+  </div>
+
+  <!-- ===== CONCEPT EXPLANATION ===== -->
+  <div class="concept-box">
+    <strong>Key Concept:</strong> Angular apps follow a layered architecture.<br>
+    <strong>Component</strong> = View + interaction logic &nbsp;|&nbsp;
+    <strong>Service</strong> = Business logic + data &nbsp;|&nbsp;
+    <strong>DI</strong> = Angular injects services automatically (no <code>new</code>)
+  </div>
+
+  <!-- ===== ARCHITECTURE DIAGRAM ===== -->
+  <app-card title="Angular Architecture Overview" badge="Concept">
+    <pre>
+  ┌─────────────────────────────────────────────────────────┐
+  │  Component (View Layer)                                 │
+  │  - Template (HTML)                                      │
+  │  - Logic (TypeScript)                                   │
+  │  - Styles (SCSS)                                        │
+  │  - Uses inject(UserService) to get data                 │
+  └──────────────────┬──────────────────────────────────────┘
+                     │ Dependency Injection
+  ┌──────────────────▼──────────────────────────────────────┐
+  │  Service (Business Logic Layer)                         │
+  │  - providedIn: 'root' → singleton instance              │
+  │  - Holds state (signals), methods, API calls            │
+  │  - Shared across multiple components                    │
+  └──────────────────┬──────────────────────────────────────┘
+                     │
+  ┌──────────────────▼──────────────────────────────────────┐
+  │  Model (Data Shape)                                     │
+  │  - TypeScript interface defining the data structure     │
+  └─────────────────────────────────────────────────────────┘</pre>
+  </app-card>
+
+  <!-- ===== LIVE DEMO ===== -->
+  <app-card title="Live Demo — UserService + DI" badge="Interactive">
+
+    <!-- Stats row using computed signals -->
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-number">{{ userCount() }}</span>
+        <span class="stat-label">Total Users</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">{{ adminUsers().length }}</span>
+        <span class="stat-label">Admins</span>
+      </div>
+    </div>
+
+    <!-- User table -->
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- @for is Angular 17+ control flow — replaces *ngFor -->
+        @for (user of users(); track user.id) {
+          <tr
+            [class.selected-row]="selectedUser()?.id === user.id"
+            (click)="selectUser(user)"
+            style="cursor:pointer"
+          >
+            <td><code>{{ user.id }}</code></td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              <!-- [ngClass] adds CSS classes conditionally -->
+              <span class="badge" [ngClass]="{
+                'bg-primary': user.role === 'admin',
+                'bg-success': user.role === 'user',
+                'bg-warning': user.role === 'intern'
+              }">{{ user.role }}</span>
+            </td>
+            <!-- date pipe formats Date objects -->
+            <td>{{ user.joinedDate | date:'mediumDate' }}</td>
+            <td>
+              <button class="btn-danger btn" (click)="removeUser(user.id); $event.stopPropagation()">
+                Remove
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <!-- Add user form -->
+    <div style="margin-top:1rem; display:flex; gap:0.5rem; align-items:center">
+      @if (showAddForm()) {
+        <input
+          type="text"
+          placeholder="Enter name..."
+          [value]="newUserName()"
+          (input)="newUserName.set($any($event.target).value)"
+          style="max-width:200px"
+        />
+        <button class="btn btn-primary" (click)="addUser()">Add</button>
+        <button class="btn btn-secondary" (click)="toggleAddForm()">Cancel</button>
+      } @else {
+        <button class="btn btn-primary" (click)="toggleAddForm()">+ Add User</button>
+      }
+    </div>
+  </app-card>
+
+  <!-- ===== SELECTED USER DETAIL ===== -->
+  @if (selectedUser()) {
+    <app-card title="Selected User Detail" badge="Signal Output">
+      <div class="user-detail">
+        <p><strong>Name:</strong> {{ selectedUser()!.name }}</p>
+        <p><strong>Email:</strong> {{ selectedUser()!.email }}</p>
+        <p><strong>Role:</strong> {{ selectedUser()!.role }}</p>
+        <p><strong>Joined:</strong> {{ selectedUser()!.joinedDate | date:'fullDate' }}</p>
+      </div>
+    </app-card>
+  }
+
+  <!-- ===== CODE SNIPPET ===== -->
+  <app-card title="Key Code — inject() and providedIn: 'root'" badge="Code">
+    <pre><code>// service with singleton scope
+&#64;Injectable(&#123; providedIn: 'root' &#125;)
+export class UserService &#123;
+  private _users = signal&lt;User[]&gt;([...]);
+  readonly users = this._users.asReadonly();
+  readonly userCount = computed(() =&gt; this._users().length);
+&#125;
+
+// component uses inject() — no constructor needed
+&#64;Component(&#123; ... &#125;)
+export class ArchitectureComponent &#123;
+  private userService = inject(UserService);
+  readonly users = this.userService.users; // reactive signal
+&#125;</code></pre>
+  </app-card>
+
+</div>

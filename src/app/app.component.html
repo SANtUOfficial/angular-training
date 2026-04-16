@@ -1,0 +1,64 @@
+<!-- ============================================================
+  AppComponent Template - Application Shell Layout
+  
+  Layout:
+   ┌─────────────────────────────────────────────┐
+   │  Header (top bar)                           │
+   ├──────────┬──────────────────────────────────┤
+   │ Sidebar  │  <router-outlet>                 │
+   │  (nav)   │  (feature content renders here)  │
+   └──────────┴──────────────────────────────────┘
+============================================================ -->
+
+<div class="app-shell">
+
+  <!-- ===== TOP HEADER ===== -->
+  <header class="app-header">
+    <button class="hamburger" (click)="toggleSidebar()" title="Toggle sidebar">
+      {{ sidebarOpen() ? '✕' : '☰' }}
+    </button>
+    <span class="app-title">🅰️ {{ title }}</span>
+    <span class="version-badge">Angular 19 · Standalone · Signals</span>
+  </header>
+
+  <div class="app-body">
+
+    <!-- ===== SIDEBAR NAVIGATION ===== -->
+    <!-- [class.collapsed] dynamically adds/removes CSS class based on signal -->
+    <nav class="sidebar" [class.collapsed]="!sidebarOpen()">
+      <ul class="nav-list">
+        @for (item of navItems; track item.path) {
+          <li>
+            <!--
+              routerLink     — navigates to the route
+              routerLinkActive — adds 'active' class when route matches
+            -->
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+              class="nav-link"
+              [title]="item.label"
+            >
+              <span class="nav-icon">{{ item.icon }}</span>
+              @if (sidebarOpen()) {
+                <span class="nav-label">{{ item.label }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <!-- ===== MAIN CONTENT AREA ===== -->
+    <main class="main-content">
+      <!--
+        <router-outlet> is where Angular renders the active route's component.
+        When you navigate to /dashboard, DashboardComponent renders here.
+        When you navigate to /lifecycle, LifecycleComponent renders here.
+      -->
+      <router-outlet />
+    </main>
+
+  </div>
+</div>

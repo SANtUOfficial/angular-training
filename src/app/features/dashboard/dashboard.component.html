@@ -1,0 +1,93 @@
+<div class="dashboard">
+
+  <!-- ===== HERO SECTION ===== -->
+  <div class="hero">
+    <h1>🅰️ Angular 19 Training App</h1>
+    <p class="hero-subtitle">
+      A comprehensive internship training project covering all core Angular concepts.
+      Built with <strong>Standalone Components</strong>, <strong>Signals</strong>, and <strong>Angular 19</strong>.
+    </p>
+    <div class="tech-chips">
+      @for (tech of techStack; track tech.name) {
+        <span class="tech-chip">{{ tech.name }} {{ tech.version }}</span>
+      }
+    </div>
+  </div>
+
+  <!-- ===== HOW TO USE ===== -->
+  <div class="how-to">
+    <span class="how-icon">💡</span>
+    <span>
+      Use the <strong>sidebar navigation</strong> to explore each topic, or click any card below.
+      Open <strong>browser DevTools → Console</strong> to see lifecycle logs and events.
+    </span>
+  </div>
+
+  <!-- ===== TOPIC CARDS GRID ===== -->
+  <h2 class="section-title">Topics Covered</h2>
+
+  <div class="topics-grid">
+    @for (topic of topics; track topic.path) {
+      <!-- routerLink navigates to the feature route on click -->
+      <a [routerLink]="topic.path" class="topic-card" [style.--accent]="topic.color">
+        <div class="topic-header">
+          <span class="topic-icon">{{ topic.icon }}</span>
+          <span class="topic-badge">{{ topic.badge }}</span>
+        </div>
+        <h3 class="topic-title">{{ topic.title }}</h3>
+        <p class="topic-desc">{{ topic.description }}</p>
+        <div class="topic-footer">
+          <span class="explore-link">Explore →</span>
+        </div>
+      </a>
+    }
+  </div>
+
+  <!-- ===== KEY ANGULAR 19 FEATURES ===== -->
+  <h2 class="section-title" style="margin-top:2rem">Key Angular 19 Features Used</h2>
+  <div class="features-highlight">
+    <div class="feature-item">
+      <span>⚡</span>
+      <div>
+        <strong>Signals</strong>
+        <p>Reactive primitives replacing Subject/BehaviorSubject for local state</p>
+      </div>
+    </div>
+    <div class="feature-item">
+      <span>🔋</span>
+      <div>
+        <strong>Standalone API</strong>
+        <p>Components, pipes, and directives without NgModules</p>
+      </div>
+    </div>
+    <div class="feature-item">
+      <span>🔀</span>
+      <div>
+        <strong>Built-in Control Flow</strong>
+        <p>&#64;if, &#64;for, &#64;switch replacing structural directives</p>
+      </div>
+    </div>
+    <div class="feature-item">
+      <span>🚀</span>
+      <div>
+        <strong>Lazy Loading</strong>
+        <p>loadComponent() loads each feature only when navigated to</p>
+      </div>
+    </div>
+    <div class="feature-item">
+      <span>🎯</span>
+      <div>
+        <strong>OnPush Change Detection</strong>
+        <p>Efficient rendering — components update only when signals emit</p>
+      </div>
+    </div>
+    <div class="feature-item">
+      <span>💉</span>
+      <div>
+        <strong>inject() Function</strong>
+        <p>Modern DI without constructor injection</p>
+      </div>
+    </div>
+  </div>
+
+</div>

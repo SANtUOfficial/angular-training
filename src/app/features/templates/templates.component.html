@@ -1,0 +1,158 @@
+<div class="feature-page">
+  <div class="page-header">
+    <h1>🎨 Templates & Styling</h1>
+    <p class="subtitle">Inline vs external templates · Style/Class binding · ViewEncapsulation</p>
+  </div>
+
+  <!-- ===== INLINE vs EXTERNAL ===== -->
+  <app-card title="Inline Template vs External Template" badge="Concept">
+    <div class="two-col">
+      <div>
+        <h3>Inline Template</h3>
+        <pre><code>&#64;Component(&#123;
+  selector: 'app-hero',
+  template: ` // ← string here
+    &lt;h1&gt;Hello&lt;/h1&gt;
+  `,
+  styles: [`h1 &#123; color: red; &#125;`]
+&#125;)</code></pre>
+        <span class="badge bg-warning">Use for very small components</span>
+        <div style="margin-top:0.75rem">
+          <app-inline-template-example />
+        </div>
+      </div>
+      <div>
+        <h3>External Template</h3>
+        <pre><code>&#64;Component(&#123;
+  selector: 'app-hero',
+  templateUrl: './hero.component.html',
+  styleUrl: './hero.component.scss'
+&#125;)</code></pre>
+        <span class="badge bg-success">Recommended for most components</span>
+        <div style="margin-top:0.75rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:0.75rem;">
+          📄 <strong>External template</strong> — this current page uses <code>templateUrl</code>
+        </div>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- ===== STYLE BINDING ===== -->
+  <app-card title="Style Binding — [style.property]" badge="Interactive">
+    <div class="controls-row">
+      <div class="control-group">
+        <label>Font size: {{ fontSize() }}px</label>
+        <div style="display:flex; gap:0.5rem">
+          <button class="btn btn-secondary" (click)="decrementFont()">−</button>
+          <button class="btn btn-secondary" (click)="incrementFont()">+</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <label>Text color:</label>
+        <input type="color" [value]="textColor()" (input)="textColor.set($any($event.target).value)" />
+      </div>
+      <div class="control-group">
+        <label>Background:</label>
+        <input type="color" [value]="bgColor()" (input)="bgColor.set($any($event.target).value)" />
+      </div>
+      <div class="control-group">
+        <label><input type="checkbox" [checked]="isBold()" (change)="toggleBold()"> Bold</label>
+        <label><input type="checkbox" [checked]="isItalic()" (change)="toggleItalic()"> Italic</label>
+      </div>
+    </div>
+
+    <!-- [style.xxx] syntax binds individual CSS properties -->
+    <div class="style-demo-box"
+      [style.font-size.px]="fontSize()"
+      [style.color]="textColor()"
+      [style.background-color]="bgColor()"
+      [style.font-weight]="isBold() ? 'bold' : 'normal'"
+      [style.font-style]="isItalic() ? 'italic' : 'normal'"
+    >
+      This text is styled by Angular style bindings!<br>
+      <small>Try changing the controls above</small>
+    </div>
+    <div class="concept-box" style="margin-top:0.75rem">
+      Syntax: <code>[style.font-size.px]="fontSize"</code> or <code>[style]="&#123; color: textColor &#125;"</code>
+    </div>
+  </app-card>
+
+  <!-- ===== CLASS BINDING ===== -->
+  <app-card title="Class Binding — [class.name]" badge="Interactive">
+    <div class="controls-row">
+      <div class="control-group">
+        <label>Theme:</label>
+        <div style="display:flex; gap:0.25rem; flex-wrap:wrap">
+          @for (theme of ['primary', 'success', 'warning', 'danger']; track theme) {
+            <button
+              class="btn btn-secondary"
+              [class.active-theme]="cardTheme() === theme"
+              (click)="cardTheme.set($any(theme))"
+            >{{ theme }}</button>
+          }
+        </div>
+      </div>
+      <div class="control-group">
+        <label>
+          <input type="checkbox" [checked]="isActive()" (change)="toggleActive()">
+          isActive
+        </label>
+        <label>
+          <input type="checkbox" [checked]="isHighlighted()" (change)="toggleHighlighted()">
+          isHighlighted
+        </label>
+      </div>
+    </div>
+
+    <!-- [class.name] syntax adds/removes a single CSS class -->
+    <!-- [ngClass] adds multiple classes based on conditions -->
+    <div
+      class="class-demo-box"
+      [class]="cardTheme()"
+      [class.active]="isActive()"
+      [class.highlighted]="isHighlighted()"
+    >
+      Applied classes: <code>{{ cardTheme() }}{{ isActive() ? ' active' : '' }}{{ isHighlighted() ? ' highlighted' : '' }}</code>
+    </div>
+    <div class="concept-box" style="margin-top:0.75rem">
+      Syntax: <code>[class.active]="isActive"</code> or <code>[ngClass]="&#123; 'active': isActive &#125;"</code>
+    </div>
+  </app-card>
+
+  <!-- ===== TEMPLATE REFERENCE VARIABLES ===== -->
+  <app-card title="Template Reference Variables (#ref)" badge="Feature">
+    <p>Template reference variables give you access to a DOM element or component in the template.</p>
+    <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap">
+      <!-- #myInput is a template reference variable pointing to this input element -->
+      <input #myInput type="text" placeholder="Type something..." style="max-width:200px" />
+      <!-- myInput.value reads the input's current value -->
+      <button class="btn btn-primary" (click)="showTemplateRefValue(myInput.value)">
+        Read Value
+      </button>
+    </div>
+    @if (templateRefOutput()) {
+      <div class="info-box" style="margin-top:0.5rem">
+        Value from template ref: <strong>{{ templateRefOutput() }}</strong>
+      </div>
+    }
+    <pre style="margin-top:0.75rem"><code>&lt;input #myInput type="text" /&gt;
+&lt;button (click)="show(myInput.value)"&gt;Read&lt;/button&gt;</code></pre>
+  </app-card>
+
+  <!-- ===== VIEW ENCAPSULATION ===== -->
+  <app-card title="ViewEncapsulation" badge="Styling Scope">
+    <div class="encap-grid">
+      @for (mode of encapsulationModes; track mode.name) {
+        <div class="encap-card" [class.recommended]="mode.recommended">
+          <div class="encap-name">
+            <code>{{ mode.value }}</code>
+            @if (mode.recommended) {
+              <span class="badge bg-success">Default</span>
+            }
+          </div>
+          <p>{{ mode.description }}</p>
+        </div>
+      }
+    </div>    
+  </app-card>
+
+</div>

@@ -1,0 +1,43 @@
+.binding-demo {
+  margin-bottom: 0.75rem;
+}
+
+.mousemove-area {
+  background: #f1f5f9;
+  border: 1px dashed #94a3b8;
+  border-radius: 6px;
+  padding: 1rem;
+  margin-top: 0.75rem;
+  text-align: center;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.875rem;
+  color: #374151;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.event-log {
+  margin-top: 0.5rem;
+  background: #0f172a;
+  color: #a3e635;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.78rem;
+  min-height: 60px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.two-way-output {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-top: 0.75rem;
+
+  p {
+    margin: 0.3rem 0;
+    font-size: 0.875rem;
+  }
+}

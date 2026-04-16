@@ -1,0 +1,146 @@
+<div class="feature-page">
+  <div class="page-header">
+    <h1>📌 Directives</h1>
+    <p class="subtitle">ngClass · ngStyle · Custom HighlightDirective</p>
+  </div>
+
+  <div class="concept-box">
+    <strong>Directives</strong> extend HTML with custom behavior.
+    <strong>Attribute directives</strong> (ngClass, ngStyle) modify an element's appearance.
+    <strong>Structural directives</strong> (&#64;if, &#64;for) change the DOM structure.
+    <strong>Custom directives</strong> let you create reusable behavior.
+  </div>
+
+  <!-- ===== ngClass ===== -->
+  <app-card title="ngClass — Apply Multiple CSS Classes Conditionally" badge="Attribute Directive">
+
+    <p class="text-muted" style="font-size:0.8rem">Click a task to toggle its done state</p>
+
+    <ul class="task-list">
+      @for (task of tasks(); track task.id) {
+        <!--
+          [ngClass] accepts:
+            - string: 'class-name'
+            - array:  ['class1', 'class2']
+            - object: { 'class': condition } ← most common
+        -->
+        <li
+          [ngClass]="{
+            'task-done':     task.done,
+            'priority-high':   task.priority === 'high',
+            'priority-medium': task.priority === 'medium',
+            'priority-low':    task.priority === 'low'
+          }"
+          (click)="toggleTask(task.id)"
+          class="task-item"
+        >
+          <span class="task-check">{{ task.done ? '✅' : '⬜' }}</span>
+          <span class="task-title">{{ task.title }}</span>
+          <span class="priority-label">{{ task.priority }}</span>
+        </li>
+      }
+    </ul>
+
+    <pre><code>&lt;li [ngClass]="&#123;
+  'task-done':       task.done,
+  'priority-high':   task.priority === 'high',
+  'priority-medium': task.priority === 'medium'
+&#125;"&gt;{{ '...' }}&lt;/li&gt;</code></pre>
+  </app-card>
+
+  <!-- ===== ngStyle ===== -->
+  <app-card title="ngStyle — Apply Inline Styles Dynamically" badge="Attribute Directive">
+
+    <div class="style-controls">
+      <label>Width: {{ boxWidth() }}px
+        <input type="range" min="80" max="350" [value]="boxWidth()" (input)="boxWidth.set(+$any($event.target).value)" />
+      </label>
+      <label>Height: {{ boxHeight() }}px
+        <input type="range" min="40" max="200" [value]="boxHeight()" (input)="boxHeight.set(+$any($event.target).value)" />
+      </label>
+      <label>Border radius: {{ boxBorderRadius() }}px
+        <input type="range" min="0" max="60" [value]="boxBorderRadius()" (input)="boxBorderRadius.set(+$any($event.target).value)" />
+      </label>
+      <label>Color: <input type="color" [value]="boxColor()" (input)="boxColor.set($any($event.target).value)" /></label>
+      <label>Text: <input type="text" [value]="boxText()" (input)="boxText.set($any($event.target).value)" style="width:140px" /></label>
+    </div>
+
+    <!--
+      [ngStyle] accepts an object: { 'property': value }
+      The properties are camelCase CSS properties.
+    -->
+    <div
+      [ngStyle]="{
+        'width.px':          boxWidth(),
+        'height.px':         boxHeight(),
+        'background-color':  boxColor(),
+        'border-radius.px':  boxBorderRadius(),
+        'display':           'flex',
+        'align-items':       'center',
+        'justify-content':   'center',
+        'color':             'white',
+        'font-weight':       'bold',
+        'transition':        'all 0.2s ease'
+      }"
+      class="style-box"
+    >
+      {{ boxText() }}
+    </div>
+
+    <pre style="margin-top:0.75rem"><code>&lt;div [ngStyle]="&#123;
+  'width.px': boxWidth,
+  'background-color': boxColor,
+  'border-radius.px': borderRadius
+&#125;"&gt;&lt;/div&gt;</code></pre>
+  </app-card>
+
+  <!-- ===== CUSTOM HIGHLIGHT DIRECTIVE ===== -->
+  <app-card title="Custom HighlightDirective — Hover to Highlight" badge="Custom Directive">
+
+    <div class="concept-box">
+      <strong>HighlightDirective</strong> (in <code>shared/directives/highlight.directive.ts</code>) uses:
+      <ul style="margin:0.4rem 0 0; padding-left:1.25rem">
+        <li><code>&#64;Directive(&#123; selector: '[appHighlight]' &#125;)</code></li>
+        <li><code>&#64;HostListener</code> to listen to <code>mouseenter</code> / <code>mouseleave</code></li>
+        <li><code>ElementRef</code> + <code>Renderer2</code> to safely modify the DOM</li>
+        <li><code>&#64;Input</code> to accept custom color</li>
+      </ul>
+    </div>
+
+    <div style="margin-bottom:0.75rem">
+      <label>Highlight Color: <input type="color" [value]="highlightColor()" (input)="highlightColor.set($any($event.target).value)" /></label>
+    </div>
+
+    <p class="text-muted" style="font-size:0.8rem; margin-bottom:0.5rem">Hover over the items below to see the directive in action:</p>
+
+    <ul class="highlight-list">
+      @for (item of items(); track item) {
+        <li
+          appHighlight
+          [appHighlight]="highlightColor()"
+          class="highlight-item"
+        >
+          {{ item }}
+        </li>
+      }
+    </ul>
+
+    <pre><code>&lt;!-- Usage in template --&gt;
+&lt;li appHighlight [appHighlight]="'#fbbf24'"&gt;Angular&lt;/li&gt;
+
+&lt;!-- Directive code (simplified) --&gt;
+&#64;Directive(&#123; selector: '[appHighlight]', standalone: true &#125;)
+export class HighlightDirective &#123;
+  &#64;Input('appHighlight') highlightColor = '#ffe08a';
+
+  &#64;HostListener('mouseenter') onEnter() &#123;
+    this.renderer.setStyle(this.el.nativeElement, 'background-color', this.highlightColor);
+  &#125;
+
+  &#64;HostListener('mouseleave') onLeave() &#123;
+    this.renderer.removeStyle(this.el.nativeElement, 'background-color');
+  &#125;
+&#125;</code></pre>
+  </app-card>
+
+</div>

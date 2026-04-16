@@ -1,0 +1,139 @@
+<div class="feature-page">
+  <div class="page-header">
+    <h1>🪄 Pipes</h1>
+    <p class="subtitle">Built-in pipes · Custom pipe (TruncatePipe) · Pure vs Impure</p>
+  </div>
+
+  <div class="concept-box">
+    <strong>Pipes</strong> transform values in templates: <code>{{ '{{ value | pipeName:param }}' }}</code><br>
+    They are standalone-importable, chainable, and pure by default (only recalculate when input changes).
+  </div>
+
+  <!-- ===== DATE PIPE ===== -->
+  <app-card title="DatePipe" badge="date">
+    <table>
+      <thead><tr><th>Expression</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr><td><code>{{ '{{ today | date }}' }}</code></td>             <td>{{ today | date }}</td></tr>
+        <tr><td><code>{{ "{{ today | date:'short' }}" }}</code></td>     <td>{{ today | date:'short' }}</td></tr>
+        <tr><td><code>{{ "{{ today | date:'medium' }}" }}</code></td>    <td>{{ today | date:'medium' }}</td></tr>
+        <tr><td><code>{{ "{{ today | date:'long' }}" }}</code></td>      <td>{{ today | date:'long' }}</td></tr>
+        <tr><td><code>{{ "{{ today | date:'full' }}" }}</code></td>      <td>{{ today | date:'full' }}</td></tr>
+        <tr><td><code>{{ "{{ today | date:'yyyy-MM-dd' }}" }}</code></td><td>{{ today | date:'yyyy-MM-dd' }}</td></tr>
+        <tr><td><code>{{ "{{ today | date:'HH:mm:ss' }}" }}</code></td>  <td>{{ today | date:'HH:mm:ss' }}</td></tr>
+      </tbody>
+    </table>
+  </app-card>
+
+  <!-- ===== STRING PIPES ===== -->
+  <app-card title="String Pipes (uppercase · lowercase · titlecase)" badge="string">
+    <p class="text-muted" style="margin-bottom:0.5rem">Original: "<strong>{{ rawText }}</strong>"</p>
+    <table>
+      <thead><tr><th>Pipe</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr><td><code>uppercase</code></td><td>{{ rawText | uppercase }}</td></tr>
+        <tr><td><code>lowercase</code></td><td>{{ rawText | lowercase }}</td></tr>
+        <tr><td><code>titlecase</code></td><td>{{ rawText | titlecase }}</td></tr>
+      </tbody>
+    </table>
+  </app-card>
+
+  <!-- ===== CURRENCY PIPE ===== -->
+  <app-card title="CurrencyPipe" badge="currency">
+    <div style="display:flex; gap:0.5rem; margin-bottom:0.75rem; align-items:center">
+      <button class="btn btn-secondary" (click)="decrementPrice()">−100</button>
+      <strong>{{ price() }}</strong>
+      <button class="btn btn-secondary" (click)="incrementPrice()">+100</button>
+    </div>
+    <table>
+      <thead><tr><th>Expression</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr><td><code>{{ '{{ price | currency }}' }}</code></td>              <td>{{ price() | currency }}</td></tr>
+        <tr><td><code>{{ "{{ price | currency:'EUR' }}" }}</code></td>        <td>{{ price() | currency:'EUR' }}</td></tr>
+        <tr><td><code>{{ "{{ price | currency:'INR':'symbol' }}" }}</code></td><td>{{ price() | currency:'INR':'symbol' }}</td></tr>
+        <tr><td><code>{{ "{{ price | currency:'USD':'code':'1.0-0' }}" }}</code></td><td>{{ price() | currency:'USD':'code':'1.0-0' }}</td></tr>
+      </tbody>
+    </table>
+  </app-card>
+
+  <!-- ===== NUMBER / PERCENT PIPES ===== -->
+  <app-card title="DecimalPipe & PercentPipe" badge="number · percent">
+    <table>
+      <thead><tr><th>Expression</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr><td><code>{{ '{{ pi | number }}' }}</code></td>                <td>{{ pi | number }}</td></tr>
+        <tr><td><code>{{ "{{ pi | number:'1.2-5' }}" }}</code></td>        <td>{{ pi | number:'1.2-5' }}</td></tr>
+        <tr><td><code>{{ '{{ largeNumber | number }}' }}</code></td>       <td>{{ largeNumber | number }}</td></tr>
+        <tr><td><code>{{ "{{ ratio | percent }}" }}</code></td>            <td>{{ ratio | percent }}</td></tr>
+        <tr><td><code>{{ "{{ ratio | percent:'1.1-2' }}" }}</code></td>    <td>{{ ratio | percent:'1.1-2' }}</td></tr>
+      </tbody>
+    </table>
+  </app-card>
+
+  <!-- ===== SLICE PIPE ===== -->
+  <app-card title="SlicePipe" badge="slice">
+    <div style="display:flex; gap:1rem; margin-bottom:0.75rem; flex-wrap:wrap; align-items:center">
+      <label>Start: <input type="number" [value]="sliceStart()" (input)="sliceStart.set(+$any($event.target).value)" style="width:60px" /></label>
+      <label>End: <input type="number" [value]="sliceEnd()" (input)="sliceEnd.set(+$any($event.target).value)" style="width:60px" /></label>
+    </div>
+    <p>All fruits: <code>{{ fruits | json }}</code></p>
+    <p>Sliced: <strong>{{ fruits | slice:sliceStart():sliceEnd() | json }}</strong></p>
+    <p><code>{{ '{{ fruits | slice:' }}{{ sliceStart() }}:{{ sliceEnd() }}{{ ' }}' }}</code></p>
+  </app-card>
+
+  <!-- ===== JSON PIPE ===== -->
+  <app-card title="JsonPipe (great for debugging)" badge="json">
+    <pre>{{ debugObject | json }}</pre>
+    <div class="concept-box">
+      Use <code>{{ '{{ myObject | json }}' }}</code> to quickly inspect objects in templates during development.
+    </div>
+  </app-card>
+
+  <!-- ===== CUSTOM PIPE ===== -->
+  <app-card title="Custom TruncatePipe" badge="Custom Pipe">
+    <div class="concept-box">
+      <strong>TruncatePipe</strong> is defined in <code>shared/pipes/truncate.pipe.ts</code>.
+      It shortens text and adds an ellipsis: <code>{{ '{{ text | truncate:60 }}' }}</code>
+    </div>
+
+    <div style="margin-bottom:0.75rem">
+      <label>Limit: {{ truncateLimit() }} chars</label>
+      <input type="range" min="10" max="150" [value]="truncateLimit()"
+        (input)="truncateLimit.set(+$any($event.target).value)" style="display:block; width:100%; max-width:300px" />
+    </div>
+
+    <p><strong>Original:</strong> {{ longText }}</p>
+    <p><strong>Truncated:</strong> {{ longText | truncate:truncateLimit() }}</p>
+    <pre><code>{{ '{{ text | truncate:' }}{{ truncateLimit() }}{{ " }}" }}</code></pre>
+
+    <div style="margin-top:0.75rem">
+      <strong>Custom Pipe Code:</strong>
+      <pre><code>&#64;Pipe(&#123; name: 'truncate', standalone: true &#125;)
+export class TruncatePipe implements PipeTransform &#123;
+  transform(value: string, limit = 50, suffix = '...'): string &#123;
+    if (!value || value.length &lt;= limit) return value;
+    return value.substring(0, limit) + suffix;
+  &#125;
+&#125;</code></pre>
+    </div>
+  </app-card>
+
+  <!-- ===== PIPE CHAINING ===== -->
+  <app-card title="Pipe Chaining" badge="Advanced">
+    <p>You can chain multiple pipes together:</p>
+    <table>
+      <thead><tr><th>Expression</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>{{ "{{ today | date:'fullDate' | uppercase }}" }}</code></td>
+          <td>{{ today | date:'fullDate' | uppercase }}</td>
+        </tr>
+        <tr>
+          <td><code>{{ "{{ rawText | titlecase | truncate:30 }}" }}</code></td>
+          <td>{{ rawText | titlecase | truncate:30 }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </app-card>
+
+</div>

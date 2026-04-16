@@ -1,0 +1,101 @@
+<div class="feature-page">
+  <div class="page-header">
+    <h1>🔄 Lifecycle Hooks</h1>
+    <p class="subtitle">ngOnInit · ngOnChanges · ngOnDestroy · ngAfterViewInit · and more</p>
+  </div>
+
+  <div class="concept-box">
+    <strong>Lifecycle hooks</strong> are methods called by Angular at specific moments of a component's life.
+    Implement the corresponding interface (e.g., <code>OnInit</code>) and define the method (e.g., <code>ngOnInit()</code>).
+  </div>
+
+  <!-- ===== HOOK ORDER DIAGRAM ===== -->
+  <app-card title="Hook Execution Order" badge="Reference">
+    <div class="hook-timeline">
+      @for (hook of [
+        { name: 'constructor()', label: 'Class created', color: '#64748b' },
+        { name: 'ngOnChanges()', label: '@Input values received/changed', color: '#8b5cf6' },
+        { name: 'ngOnInit()', label: 'Component initialized (use DI here)', color: '#3b82f6' },
+        { name: 'ngDoCheck()', label: 'Every CD cycle (custom check)', color: '#f59e0b' },
+        { name: 'ngAfterContentInit()', label: 'Projected content ready', color: '#06b6d4' },
+        { name: 'ngAfterContentChecked()', label: 'After content checked', color: '#06b6d4' },
+        { name: 'ngAfterViewInit()', label: 'View rendered (access DOM here)', color: '#22c55e' },
+        { name: 'ngAfterViewChecked()', label: 'After view checked', color: '#22c55e' },
+        { name: 'ngOnDestroy()', label: 'Component removed — cleanup!', color: '#ef4444' },
+      ]; track hook.name) {
+        <div class="hook-item">
+          <span class="hook-dot" [style.background]="hook.color"></span>
+          <code class="hook-name">{{ hook.name }}</code>
+          <span class="hook-desc">{{ hook.label }}</span>
+        </div>
+      }
+    </div>
+  </app-card>
+
+  <!-- ===== INTERACTIVE DEMO ===== -->
+  <app-card title="Interactive Demo — Watch Hooks Fire" badge="Live">
+    <div class="demo-controls">
+      <button class="btn btn-primary" (click)="triggerChange()">
+        Trigger Input Change
+      </button>
+      <button class="btn btn-secondary" (click)="toggleInner()">
+        {{ showInner() ? 'Destroy' : 'Create' }} Child Component
+      </button>
+      <button class="btn btn-secondary" (click)="clearLogs()">
+        Clear Logs
+      </button>
+    </div>
+
+    <!-- Inner component (show/hide triggers ngOnDestroy) -->
+    @if (showInner()) {
+      <div style="margin: 0.75rem 0">
+        <app-lifecycle-inner [inputValue]="inputValue()" />
+      </div>
+    }
+
+    <!-- Hook Logs -->
+    <div class="hook-log">
+      @if (logs().length === 0) {
+        <span class="text-muted">Interact with the buttons above to see hooks fire...</span>
+      }
+      @for (entry of logs(); track $index) {
+        <div class="log-row">
+          <span class="log-time">{{ entry.time }}</span>
+          <code class="log-hook">{{ entry.hook }}</code>
+          <span class="log-msg">{{ entry.message }}</span>
+        </div>
+      }
+    </div>
+
+    <p style="margin-top:0.5rem; font-size:0.8rem; color:#64748b">
+      🔍 Also open browser DevTools console to see full hook logs with timestamps
+    </p>
+  </app-card>
+
+  <!-- ===== MOST USED HOOKS ===== -->
+  <app-card title="Most Commonly Used Hooks" badge="Best Practice">
+    <table>
+      <thead>
+        <tr><th>Hook</th><th>When to Use</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>ngOnInit()</code></td>
+          <td>Fetch initial data, set up subscriptions, initialize signals</td>
+        </tr>
+        <tr>
+          <td><code>ngOnChanges()</code></td>
+          <td>React to &#64;Input changes (fires before ngOnInit)</td>
+        </tr>
+        <tr>
+          <td><code>ngOnDestroy()</code></td>
+          <td>Unsubscribe from observables, clear timers, cleanup</td>
+        </tr>
+        <tr>
+          <td><code>ngAfterViewInit()</code></td>
+          <td>Access DOM elements via &#64;ViewChild after view renders</td>
+        </tr>
+      </tbody>
+    </table>
+  </app-card>
+</div>

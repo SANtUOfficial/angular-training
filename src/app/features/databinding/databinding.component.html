@@ -1,0 +1,146 @@
+<div class="feature-page">
+  <div class="page-header">
+    <h1>🔗 Data Binding</h1>
+    <p class="subtitle">Interpolation · Property Binding · Event Binding · Two-way Binding</p>
+  </div>
+
+  <div class="concept-box">
+    <strong>Data Binding</strong> connects your TypeScript class (component) to the HTML template.
+    There are 4 types: <code>{{ '{{}}' }}</code> Interpolation,
+    <code>[property]</code> Property Binding,
+    <code>(event)</code> Event Binding,
+    <code>[(ngModel)]</code> Two-way Binding.
+  </div>
+
+  <!-- ===== 1. INTERPOLATION ===== -->
+  <app-card title="1. Interpolation  {{ '{{ expression }}' }}" badge="One-way: TS → DOM">
+    <div class="binding-demo">
+      <!-- {{ }} evaluates the expression and inserts it as text -->
+      <p>App name: <strong>{{ appName }}</strong></p>
+      <p>Version: <strong>{{ version }}</strong></p>
+      <p>Today: <strong>{{ today }}</strong></p>
+      <p>Expression: <strong>{{ 2 + 2 * 3 }}</strong> (inline expressions work!)</p>
+      <p>Method call: <strong>{{ appName.toUpperCase() }}</strong></p>
+    </div>
+    <pre><code>&lt;p&gt;{{ '{{ appName }}' }}&lt;/p&gt;       &lt;!-- outputs: Angular Training App --&gt;
+&lt;p&gt;{{ '{{ 2 + 2 * 3 }}' }}&lt;/p&gt;   &lt;!-- outputs: 8 --&gt;
+&lt;p&gt;{{ '{{ today }}' }}&lt;/p&gt;       &lt;!-- outputs: current date --&gt;</code></pre>
+  </app-card>
+
+  <!-- ===== 2. PROPERTY BINDING ===== -->
+  <app-card title="2. Property Binding  [property]='value'" badge="One-way: TS → DOM">
+    <div class="binding-demo">
+      <!-- [disabled] binds to the button's DOM property -->
+      <button class="btn btn-primary" [disabled]="isButtonDisabled()">
+        {{ isButtonDisabled() ? 'I am disabled!' : 'I am enabled!' }}
+      </button>
+      <button class="btn btn-secondary" (click)="toggleButton()" style="margin-left:0.5rem">
+        Toggle Disabled
+      </button>
+
+      <!-- [src] and [alt] bind to img element properties -->
+      <div style="margin-top:0.75rem">
+        <img [src]="imageSrc()" [alt]="imageAlt()" style="height:40px; margin-right:0.5rem" />
+        <span class="text-muted">Image src bound via <code>[src]="imageSrc"</code></span>
+      </div>
+
+      <!-- [value] on progress element -->
+      <div style="margin-top:0.75rem">
+        <label>Progress: {{ progressValue() }}%</label>
+        <progress [value]="progressValue()" max="100" style="width:100%; display:block; margin-top:4px"></progress>
+        <input type="range" min="0" max="100" [value]="progressValue()"
+          (input)="progressValue.set(+$any($event.target).value)" style="width:100%" />
+      </div>
+    </div>
+    <pre><code>&lt;button [disabled]="isDisabled"&gt;Click&lt;/button&gt;
+&lt;img [src]="imageSrc" [alt]="imageAlt" /&gt;
+&lt;progress [value]="progress" max="100"&gt;&lt;/progress&gt;</code></pre>
+  </app-card>
+
+  <!-- ===== 3. EVENT BINDING ===== -->
+  <app-card title="3. Event Binding  (event)='handler()'" badge="One-way: DOM → TS">
+    <div class="binding-demo">
+      <!-- (click) listens for click events -->
+      <div style="display:flex; gap:0.5rem; align-items:center">
+        <button class="btn btn-primary" (click)="onButtonClick()">
+          Click Me ({{ clickCount() }} times)
+        </button>
+        <button class="btn btn-secondary" (click)="clearLog()">Reset</button>
+      </div>
+
+      <!-- (keyup) listens for keyboard events; $event is the native event -->
+      <div style="margin-top:0.75rem">
+        <input type="text" placeholder="Press any key..." (keyup)="onKeyUp($event)" style="max-width:220px" />
+        <span style="margin-left:0.5rem; font-size:0.85rem">Last key: <code>{{ lastKey() || 'none' }}</code></span>
+      </div>
+
+      <!-- (mousemove) tracks mouse position -->
+      <div
+        class="mousemove-area"
+        (mousemove)="onMouseMove($event)"
+      >
+        Move mouse here → X: {{ mousePosition().x }}, Y: {{ mousePosition().y }}
+      </div>
+
+      <!-- Event log -->
+      <div class="event-log">
+        @for (entry of eventLog(); track $index) {
+          <div>{{ entry }}</div>
+        }
+        @if (eventLog().length === 0) {
+          <span class="text-muted">Events appear here...</span>
+        }
+      </div>
+    </div>
+    <pre><code>&lt;button (click)="onButtonClick()"&gt;Click&lt;/button&gt;
+&lt;input (keyup)="onKeyUp($event)" /&gt;
+&lt;div (mousemove)="onMouseMove($event)"&gt;&lt;/div&gt;</code></pre>
+  </app-card>
+
+  <!-- ===== 4. TWO-WAY BINDING ===== -->
+  <app-card title="4. Two-way Binding  [(ngModel)]='property'" badge="Both Directions">
+    <div class="binding-demo">
+      <div class="concept-box">
+        <strong>[(ngModel)]</strong> is "banana in a box" syntax.<br>
+        It's shorthand for <code>[ngModel]="value" (ngModelChange)="value=$event"</code><br>
+        Requires <code>FormsModule</code> to be imported.
+      </div>
+
+      <!-- [(ngModel)] syncs input ↔ property in both directions -->
+      <label style="display:block; margin-bottom:4px; font-weight:600">Type your name:</label>
+      <input
+        type="text"
+        [(ngModel)]="twoWayText"
+        placeholder="Start typing..."
+        style="max-width:280px"
+      />
+
+      <div class="two-way-output">
+        <p>Value ({{ 'ngModel' }}): <strong>{{ twoWayText }}</strong></p>
+        <p>Reversed: <strong>{{ reversedText }}</strong></p>
+        <p>Length: <strong>{{ twoWayText.length }}</strong> characters</p>
+        <p>Uppercase: <strong>{{ twoWayText.toUpperCase() }}</strong></p>
+      </div>
+
+      <!-- More two-way examples -->
+      <div style="margin-top:0.75rem; display:flex; gap:1rem; flex-wrap:wrap">
+        <div>
+          <label>Pick a color: </label>
+          <input type="color" [(ngModel)]="selectedColor" />
+          <span style="margin-left:6px; font-size:0.85rem">{{ selectedColor || 'none' }}</span>
+        </div>
+        <div>
+          <label>Range: {{ rangeValue }}</label>
+          <input type="range" [(ngModel)]="rangeValue" min="0" max="100" />
+        </div>
+      </div>
+    </div>
+    <pre><code>// component.ts
+twoWayText = '';
+
+// template
+&lt;input [(ngModel)]="twoWayText" /&gt;
+&lt;p&gt;{{ '{{ twoWayText }}' }}&lt;/p&gt;</code></pre>
+  </app-card>
+
+</div>

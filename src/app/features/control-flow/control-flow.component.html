@@ -1,0 +1,181 @@
+<div class="feature-page">
+  <div class="page-header">
+    <h1>🔀 Control Flow (Angular 17+)</h1>
+    <p class="subtitle">&#64;if · &#64;for · &#64;switch — New built-in block syntax</p>
+  </div>
+
+  <div class="concept-box">
+    <strong>Angular 17+</strong> introduced a new template syntax replacing structural directives.
+    The new <code>&#64;if</code>, <code>&#64;for</code>, <code>&#64;switch</code> blocks are built into the compiler — 
+    no imports needed, better performance, better TypeScript type narrowing.
+  </div>
+
+  <!-- ===== @if DEMO ===== -->
+  <app-card title="@if / @else if / @else" badge="Conditional Rendering">
+
+    <div class="demo-controls">
+      <button class="btn btn-primary" (click)="toggleLogin()">
+        {{ isLoggedIn() ? 'Log Out' : 'Log In' }}
+      </button>
+      <button class="btn btn-secondary" (click)="cycleRole()">
+        Change Role (current: {{ userRole() }})
+      </button>
+    </div>
+
+    <!-- @if block — replaces *ngIf -->
+    @if (isLoggedIn()) {
+      <div class="info-box">
+        ✅ Welcome! You are logged in.
+
+        <!-- Nested @if with @else if chain -->
+        @if (userRole() === 'admin') {
+          <div class="role-badge admin">👑 Admin — Full access</div>
+        } @else if (userRole() === 'user') {
+          <div class="role-badge user">👤 User — Limited access</div>
+        } @else {
+          <div class="role-badge guest">👁️ Guest — Read only</div>
+        }
+      </div>
+    } @else {
+      <div class="warning-box">
+        🔒 Please log in to see content.
+      </div>
+    }
+
+    <div class="comparison-note">
+      <strong>Old syntax (*ngIf):</strong>
+      <pre><code>&lt;div *ngIf="isLoggedIn; else notLogged"&gt;Welcome!&lt;/div&gt;
+&lt;ng-template #notLogged&gt;Please log in&lt;/ng-template&gt;</code></pre>
+      <strong>New syntax (&#64;if):</strong>
+      <pre><code>&#64;if (isLoggedIn) &#123;
+  &lt;div&gt;Welcome!&lt;/div&gt;
+&#125; &#64;else &#123;
+  &lt;div&gt;Please log in&lt;/div&gt;
+&#125;</code></pre>
+    </div>
+  </app-card>
+
+  <!-- ===== @for DEMO ===== -->
+  <app-card title="@for / @empty" badge="List Rendering">
+
+    <div class="demo-controls">
+      <div style="display:flex; gap:0.5rem; align-items:center">
+        <input
+          type="text"
+          placeholder="Student name..."
+          [value]="newStudentName()"
+          (input)="newStudentName.set($any($event.target).value)"
+          (keyup.enter)="addStudent()"
+          style="max-width:180px"
+        />
+        <button class="btn btn-primary" (click)="addStudent()">Add</button>
+      </div>
+      <div style="display:flex; gap:0.5rem">
+        <button class="btn btn-secondary" (click)="removeLastStudent()">Remove Last</button>
+        <button class="btn btn-secondary" (click)="clearStudents()">Clear All</button>
+        <button class="btn btn-secondary" (click)="resetStudents()">Reset</button>
+        <label style="display:flex; align-items:center; gap:4px; font-size:0.85rem">
+          <input type="checkbox" [checked]="showOnlyActive()" (change)="toggleShowOnlyActive()" />
+          Active only
+        </label>
+      </div>
+    </div>
+
+    <!--
+      @for requires a "track" expression to uniquely identify items.
+      This is REQUIRED in Angular 17+ (unlike *ngFor where trackBy was optional).
+      track improves performance by reusing DOM elements.
+    -->
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Score</th>
+          <th>Grade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (student of displayStudents; track student.id; let i = $index; let isFirst = $first; let isLast = $last) {
+          <tr [class.inactive-row]="!student.active">
+            <td>{{ i + 1 }}</td>
+            <td>
+              {{ student.name }}
+              @if (isFirst) { <span class="badge bg-primary">First</span> }
+              @if (isLast)  { <span class="badge bg-warning">Last</span>  }
+            </td>
+            <td>{{ student.score }}</td>
+            <td>
+              <span class="grade-badge grade-{{ student.grade.toLowerCase() }}">
+                {{ student.grade }}
+              </span>
+            </td>
+            <td>
+              <span class="badge" [class.bg-success]="student.active" [class.bg-danger]="!student.active">
+                {{ student.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+          </tr>
+        }
+        @empty {
+          <!-- @empty renders when the list is empty (no *ngIf needed!) -->
+          <tr>
+            <td colspan="5" style="text-align:center; color:#64748b; padding:1.5rem">
+              📭 No students found. Add some above!
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="comparison-note">
+      <strong>Old (*ngFor):</strong> <code>*ngFor="let s of students; trackBy: trackById; let i=index"</code><br>
+      <strong>New (&#64;for):</strong> <code>&#64;for (s of students; track s.id; let i=$index) &#123;&#125;</code>
+    </div>
+  </app-card>
+
+  <!-- ===== @switch DEMO ===== -->
+  <app-card title="@switch / @case / @default" badge="Switch Statement">
+
+    <div class="demo-controls">
+      <label>Select Day of Week:</label>
+      <select [value]="selectedDay()" (change)="selectedDay.set(+$any($event.target).value)">
+        @for (d of [1,2,3,4,5,6,7]; track d) {
+          <option [value]="d">Day {{ d }}</option>
+        }
+      </select>
+    </div>
+
+    <!--
+      @switch compares selectedDay() against each @case value.
+      @default runs when no @case matches.
+    -->
+    <div class="switch-output">
+      @switch (selectedDay()) {
+        @case (1) { <div class="day-card monday">📅 Monday — Start of the week!</div> }
+        @case (2) { <div class="day-card tuesday">📅 Tuesday — Keep going!</div> }
+        @case (3) { <div class="day-card wednesday">📅 Wednesday — Mid-week!</div> }
+        @case (4) { <div class="day-card thursday">📅 Thursday — Almost there!</div> }
+        @case (5) { <div class="day-card friday">📅 Friday — Weekend soon!</div> }
+        @case (6) { <div class="day-card weekend">🎉 Saturday — Weekend!</div> }
+        @case (7) { <div class="day-card weekend">🎉 Sunday — Rest day!</div> }
+        @default  { <div>Unknown day</div> }
+      }
+    </div>
+
+    <div class="comparison-note">
+      <strong>Old ([ngSwitch]):</strong>
+      <pre><code>&lt;div [ngSwitch]="day"&gt;
+  &lt;div *ngSwitchCase="1"&gt;Monday&lt;/div&gt;
+  &lt;div *ngSwitchDefault&gt;Unknown&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      <strong>New (&#64;switch):</strong>
+      <pre><code>&#64;switch (day) &#123;
+  &#64;case (1) &#123; &lt;div&gt;Monday&lt;/div&gt; &#125;
+  &#64;default  &#123; &lt;div&gt;Unknown&lt;/div&gt; &#125;
+&#125;</code></pre>
+    </div>
+  </app-card>
+
+</div>

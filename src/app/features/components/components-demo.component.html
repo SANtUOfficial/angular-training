@@ -1,0 +1,114 @@
+<div class="feature-page">
+  <div class="page-header">
+    <h1>🧩 Components — &#64;Input &amp; &#64;Output</h1>
+    <p class="subtitle">Parent-child communication · Reusable components · Event emitters</p>
+  </div>
+
+  <div class="concept-box">
+    <strong>Data flow is one-directional in Angular:</strong><br>
+    Parent → Child via <code>&#64;Input()</code> (property binding) &nbsp;|&nbsp;
+    Child → Parent via <code>&#64;Output()</code> (event binding)
+  </div>
+
+  <div class="demo-layout">
+
+    <!-- ===== PARENT SECTION ===== -->
+    <app-card title="🟦 Parent Component" badge="Parent">
+      <p class="text-muted" style="font-size:0.8rem">This IS the parent. It controls what data is passed to the child.</p>
+
+      <div style="margin-bottom: 1rem">
+        <span style="display:block; margin-bottom:4px; font-weight:600">Select product to pass to child:</span>
+        <div class="product-selector">
+          @for (p of products; track p.id) {
+            <button
+              class="product-btn"
+              [class.active]="selectedProduct().id === p.id"
+              (click)="selectProduct(p)"
+            >
+              {{ p.name }} — ${{ p.price }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Data Flow Diagram -->
+      <div class="flow-diagram">
+        <div class="flow-item parent-item">
+          <strong>Parent passes:</strong><br>
+          <code>[product]="{{ selectedProduct().name }}"</code><br>
+          <code>[message]="{{ parentMessage() }}"</code>
+        </div>
+        <div class="flow-arrow">↓ &#64;Input</div>
+        <div class="flow-item child-item">
+          <strong>Child component receives &amp; renders</strong>
+        </div>
+        <div class="flow-arrow">↑ &#64;Output</div>
+        <div class="flow-item parent-item">
+          <strong>Parent handles events:</strong><br>
+          <code>(productBought)="onProductBought($event)"</code><br>
+          <code>(addedToWishlist)="onAddedToWishlist($event)"</code>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- ===== CHILD COMPONENT ===== -->
+    <app-card title="🟩 Child Component Instance" badge="&#64;Input + &#64;Output">
+      <!--
+        [product]    = property binding (&#64;Input)
+        [message]    = property binding (&#64;Input)
+        (productBought) = event binding (&#64;Output)
+        (addedToWishlist) = event binding (&#64;Output)
+      -->
+      <app-child
+        [product]="selectedProduct()"
+        [message]="parentMessage()"
+        (productBought)="onProductBought($event)"
+        (addedToWishlist)="onAddedToWishlist($event)"
+      />
+    </app-card>
+
+  </div>
+
+  <!-- ===== EVENT LOG ===== -->
+  <app-card title="Event Log" badge="Communication Trace">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem">
+      <span class="text-muted" style="font-size:0.8rem">Events and data flows are logged here</span>
+      <button class="btn btn-secondary" (click)="clearLog()">Clear</button>
+    </div>
+    <div class="event-log">
+      @if (eventLog().length === 0) {
+        <span class="text-muted">No events yet — interact with the child component above</span>
+      }
+      @for (entry of eventLog(); track $index) {
+        <div class="log-line">{{ entry }}</div>
+      }
+    </div>
+
+    @if (cart().length > 0) {
+      <div style="margin-top:0.75rem">
+        <strong>🛒 Cart ({{ cart().length }}):</strong>
+        @for (item of cart(); track item.id) {
+          <span class="cart-item">{{ item.name }}</span>
+        }
+      </div>
+    }
+  </app-card>
+
+  <!-- ===== CODE EXPLANATION ===== -->
+  <app-card title="Key Syntax" badge="Code">
+    <pre><code>// CHILD component — receives and emits
+&#64;Input(&#123; required: true &#125;) product!: ProductItem;
+&#64;Output() productBought = new EventEmitter&lt;ProductItem&gt;();
+
+onBuyClick() &#123;
+  this.productBought.emit(this.product); // sends event UP to parent
+&#125;
+
+// PARENT template — binds and handles
+&lt;app-child
+  [product]="selectedProduct"       &lt;!-- &#64;Input binding --&gt;
+  (productBought)="onBought($event)" &lt;!-- &#64;Output handler --&gt;
+/&gt;</code></pre>
+  </app-card>
+
+</div>
